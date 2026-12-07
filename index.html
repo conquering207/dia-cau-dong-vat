@@ -18,11 +18,17 @@ body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink)
 #key{position:fixed;top:calc(48px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;pointer-events:none;font-size:13px;color:#fff}
 #key span{background:#0b1d3acc;border-radius:999px;padding:1px 9px 1px 6px;display:flex;align-items:center;gap:5px}
 #key i{width:11px;height:11px;border-radius:50%;display:inline-block}
-.pin{font-size:34px;line-height:1;cursor:pointer;pointer-events:auto;transition:opacity .2s;filter:drop-shadow(0 2px 3px #0009);user-select:none;-webkit-tap-highlight-color:transparent}
-.pin span{display:block;transition:transform .15s}
-.pin:active span{transform:scale(1.3)}
-#photo{display:none;width:92px;height:92px;object-fit:cover;border-radius:18px;flex:none}
-#card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:0 8px 30px #0007;display:none;gap:14px;align-items:flex-start}
+.pin{width:58px;height:58px;display:grid;place-items:center;line-height:1;cursor:pointer;pointer-events:auto;background:linear-gradient(145deg,#ffffff 0%,#e8f5ff 100%);border:2px solid #fff;border-radius:19px;box-shadow:0 5px 14px #0008, inset 0 1px 0 #fff;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .18s;animation:pinFloat 2.8s ease-in-out infinite}
+.pin span{display:block;font-size:36px;line-height:1;filter:drop-shadow(0 2px 1px #0002);transition:transform .15s}
+.pin:active{transform:scale(1.12)}.pin:active span{transform:scale(1.12)}
+@keyframes pinFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#animalMedia{width:174px;flex:none;display:flex;flex-direction:column;gap:6px}
+#photo{display:none;width:174px;height:148px;object-fit:cover;border-radius:19px;flex:none;box-shadow:0 3px 12px #0003;background:#e8e1cf}
+#gallery{display:flex;gap:6px;min-height:48px}
+#gallery img{width:52px;height:48px;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer;background:#ddd}
+#gallery img.selected{border-color:var(--accent);box-shadow:0 0 0 1px #0002}
+#credit{font-size:11px;opacity:.62;line-height:1.1}
+#card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:0 8px 30px #0007;display:none;gap:14px;align-items:flex-start}
 #card.on{display:flex}
 #big{font-size:64px;line-height:1}
 #txt{flex:1;min-width:0}
@@ -33,19 +39,58 @@ body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink)
 button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;padding:8px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:2px solid currentColor}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+#topbar{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+#hint{position:static;max-width:900px;font-size:19px;line-height:1.15}
+#controls{display:flex;gap:8px;pointer-events:auto;justify-content:center;flex-wrap:wrap}
+button.small{font-size:15px;padding:6px 13px;background:#fff8e8;color:#2b2140;box-shadow:0 3px 12px #0005}
+#gameStatus{min-height:23px;text-align:center;color:#fff4bb;font-size:17px;font-weight:700;text-shadow:0 2px 6px #000b}
+#habitatWrap{margin-top:5px;padding-top:5px;border-top:1px solid #0002}
+.mediaLabel{font-size:13px;font-weight:700;margin-bottom:4px}
+#habitatPhoto{display:block;width:174px;height:92px;object-fit:cover;border-radius:13px;background:#e8e1cf}
+#habitatCredit{font-size:10px;opacity:.65;line-height:1.15;margin-top:3px}
+#sound{font-size:15px;padding:8px 12px}
+#row{flex-wrap:wrap}
+.pin.selected{animation:chosenAnimal .85s ease-in-out infinite;z-index:4;border-color:#ffb12b;box-shadow:0 0 0 5px #ffcf5c88,0 8px 24px #0009}
+@keyframes chosenAnimal{0%,100%{transform:scale(1)}50%{transform:scale(1.22) rotate(-4deg)}}
+#card{max-height:58vh;overflow:auto}
+@media(max-width:520px){
+ #topbar{gap:4px}#hint{font-size:15px;padding:0 8px}
+ button.small{font-size:13px;padding:5px 10px}
+ #card{max-height:60vh}
+ #animalMedia{width:116px}
+ #habitatPhoto{width:116px;height:76px}
+ #sound{font-size:13px;padding:7px 10px}
+ #row button{font-size:14px;padding:7px 10px}
+}
+
+@media(max-width:520px){#card{padding:12px;gap:10px;max-height:46vh;overflow:auto}#animalMedia{width:116px}#photo{width:116px;height:112px}#gallery img{width:34px;height:34px}#name{font-size:24px}#txt p{font-size:16px}#big{font-size:48px}.pin{width:50px;height:50px;border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.pin{animation:none;transition:none}}
 </style>
 </head>
 <body>
 <div id="globe"></div>
-<div id="hint">Chạm vào con vật nhé! Phóng to để thấy thêm.</div>
+<div id="topbar">
+  <div id="hint">Chạm vào con vật nhé! Quả địa cầu sẽ đưa Tommy đến nơi bạn ấy sống.</div>
+  <div id="controls">
+    <button id="lang" class="small">🇳🇱 Nederlands</button>
+    <button id="game" class="small">🎯 Trò chơi tìm con vật</button>
+  </div>
+  <div id="gameStatus" aria-live="polite"></div>
+</div>
 <div id="key"><span><i style="background:#ecd08a"></i>Sa mạc</span><span><i style="background:#2f9e5b"></i>Rừng nhiệt đới</span><span><i style="background:#4f8f6a"></i>Rừng lạnh</span><span><i style="background:#cfc86a"></i>Thảo nguyên</span><span><i style="background:#9a8f80"></i>Núi</span><span><i style="background:#f3f6f8"></i>Băng</span><span><i style="background:#3b82c4"></i>Biển</span></div>
 <div id="card" role="region" aria-live="polite">
-  <div id="big"></div><img id="photo" alt="">
+  <div id="big" aria-hidden="true"></div><div id="animalMedia">
+    <img id="photo" alt="Ảnh động vật" loading="lazy">
+    <div id="gallery" aria-label="Thêm hình ảnh động vật"></div>
+    <div id="habitatWrap"><div class="mediaLabel" id="habitatLabel">🏞️ Nơi sinh sống</div><img id="habitatPhoto" alt="Môi trường sống tự nhiên" loading="lazy"><div id="habitatCredit">Ảnh môi trường sống: Wikimedia Commons</div></div>
+    <div id="credit">Ảnh: Wikipedia / Wikimedia Commons</div>
+  </div>
   <div id="txt">
     <h1 id="name"></h1>
     <div id="where"></div>
     <p id="s1"></p><p id="s2"></p>
-    <div id="row"><button id="play">🔊 Nghe lại</button></div>
+    <div id="row"><button id="play">🗣️ Nghe tên và câu chuyện</button><button id="sound" class="ghost">🐾 Tiếng kêu</button></div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.27.2/dist/globe.gl.min.js"></script>
@@ -153,18 +198,200 @@ function speak(a){
     s.speak(u);
   }catch(e){}
 }
-var WK={"Sư tử":"Lion","Voi":"Asian elephant","Gấu trúc":"Giant panda","Kangaroo":"Red kangaroo","Koala":"Koala","Chim cánh cụt":"Emperor penguin","Gấu Bắc Cực":"Polar bear","Hổ":"Tiger","Cá voi":"Blue whale","Hươu cao cổ":"Giraffe","Khỉ đột":"Gorilla","Báo đốm":"Jaguar","Con lười":"Sloth","Rùa khổng lồ":"Galápagos tortoise","Hà mã":"Hippopotamus","Ngựa vằn":"Plains zebra","Tê giác":"Indian rhinoceros","Cá sấu":"Saltwater crocodile","Gấu nâu":"Brown bear","Đại bàng đầu trắng":"Bald eagle","Bò rừng bizon":"American bison","Chó sói":"Gray wolf","Tuần lộc":"Reindeer","Lạc đà":"Dromedary","Lạc đà Llama":"Llama","Cáo":"Red fox","Cá mập":"Great white shark","Cá heo":"Bottlenose dolphin","Hải cẩu":"Harbor seal","Đười ươi":"Bornean orangutan","Rồng Komodo":"Komodo dragon","Chim công":"Indian peafowl","Hồng hạc":"Flamingo","Ong mật":"Western honey bee","Bướm vua":"Monarch butterfly","Kiến":"Ant","Ếch":"Frog","Cú mèo":"Owl","Thỏ":"European rabbit","Nhím":"European hedgehog","Sóc":"Red squirrel","Rái cá":"Sea otter","Dơi":"Bat","Cua đỏ":"Christmas Island red crab","Rắn hổ mang":"Indian cobra","Cá hề":"Clownfish","Ốc sên":"Snail","Chim ruồi":"Hummingbird","Bọ rùa":"Coccinellidae"},PC={};
+var WK={"Sư tử":"Lion","Voi":"Asian elephant","Gấu trúc":"Giant panda","Kangaroo":"Red kangaroo","Koala":"Koala","Chim cánh cụt":"Emperor penguin","Gấu Bắc Cực":"Polar bear","Hổ":"Tiger","Cá voi":"Blue whale","Hươu cao cổ":"Giraffe","Khỉ đột":"Gorilla","Báo đốm":"Jaguar","Con lười":"Sloth","Rùa khổng lồ":"Galápagos tortoise","Hà mã":"Hippopotamus","Ngựa vằn":"Plains zebra","Tê giác":"Indian rhinoceros","Cá sấu":"Saltwater crocodile","Gấu nâu":"Brown bear","Đại bàng đầu trắng":"Bald eagle","Bò rừng bizon":"American bison","Chó sói":"Gray wolf","Tuần lộc":"Reindeer","Lạc đà":"Dromedary","Lạc đà Llama":"Llama","Cáo":"Red fox","Cá mập":"Great white shark","Cá heo":"Bottlenose dolphin","Hải cẩu":"Harbor seal","Đười ươi":"Bornean orangutan","Rồng Komodo":"Komodo dragon","Chim công":"Indian peafowl","Hồng hạc":"Flamingo","Ong mật":"Western honey bee","Bướm vua":"Monarch butterfly","Kiến":"Ant","Ếch":"Frog","Cú mèo":"Owl","Thỏ":"European rabbit","Nhím":"European hedgehog","Sóc":"Red squirrel","Rái cá":"Sea otter","Dơi":"Bat","Cua đỏ":"Christmas Island red crab","Rắn hổ mang":"Indian cobra","Cá hề":"Clownfish","Ốc sên":"Snail","Chim ruồi":"Hummingbird","Bọ rùa":"Coccinellidae"},
+PC={};
+// Dutch names and short, toddler-friendly story text. The original Vietnamese
+// facts remain the source text for Vietnamese narration.
+var NL={
+"Sư tử":["Leeuw","Afrikaanse savanne","Leeuwen leven vaak samen in een groep.","De manen van een mannetjesleeuw zijn groot en mooi."],
+"Voi":["Olifant","Bossen en graslanden van Azië","Een olifant heeft een lange slurf.","Met zijn slurf kan hij drinken en eten pakken."],
+"Gấu trúc":["Reuzenpanda","Bergbossen van China","De panda heeft een zwart-witte vacht.","Hij eet heel graag bamboe."],
+"Kangaroo":["Kangoeroe","Australië","Een kangoeroe springt met zijn sterke achterpoten.","De baby groeit veilig in de buidel van mama."],
+"Koala":["Koala","Eucalyptusbossen van Australië","De koala woont hoog in een boom.","Hij eet blaadjes van de eucalyptusboom."],
+"Chim cánh cụt":["Pinguïn","Antarctica","Pinguïns kunnen niet vliegen, maar wel heel goed zwemmen.","Ze kruipen dicht tegen elkaar aan om warm te blijven."],
+"Gấu Bắc Cực":["IJsbeer","Arctische ijsgebieden","De ijsbeer heeft een dikke vacht tegen de kou.","Hij kan heel goed zwemmen."],
+"Hổ":["Tijger","Bossen van India","Een tijger heeft zwarte strepen op zijn oranje vacht.","Hij sluipt stilletjes door het bos."],
+"Cá voi":["Walvis","Atlantische Oceaan","Een walvis leeft in zee en ademt lucht.","Boven op zijn kop zit een spuitgat."],
+"Hươu cao cổ":["Giraf","Afrikaanse savanne","De giraf is het hoogste dier op het land.","Met zijn lange nek eet hij blaadjes hoog in de boom."],
+"Khỉ đột":["Gorilla","Tropische bossen van Afrika","Gorilla's leven in familiegroepen.","Ze eten bladeren en fruit."],
+"Báo đốm":["Jaguar","Amazonewoud","De jaguar heeft donkere vlekken op zijn vacht.","Hij kan goed klimmen én zwemmen."],
+"Con lười":["Luiaard","Regenwouden van Midden-Amerika","De luiaard beweegt heel langzaam.","Hij hangt vaak ondersteboven aan een tak."],
+"Rùa khổng lồ":["Reuzenschildpad","Galápagoseilanden","De schildpad draagt een stevig schild op zijn rug.","Hij kan heel oud worden."],
+"Hà mã":["Nijlpaard","Rivieren en meren van Afrika","Het nijlpaard blijft graag in het water.","Zijn mond kan heel wijd open."],
+"Ngựa vằn":["Zebra","Afrikaanse graslanden","Een zebra heeft zwart-witte strepen.","Elke zebra heeft een eigen strepenpatroon."],
+"Tê giác":["Neushoorn","Graslanden van India en Nepal","De neushoorn heeft een hoorn op zijn neus.","Zijn huid is dik en sterk."],
+"Cá sấu":["Krokodil","Rivieren van Australië","De krokodil leeft in het water en op de oever.","Hij heeft sterke kaken en scherpe tanden."],
+"Gấu nâu":["Bruine beer","Bossen van Alaska","De bruine beer vangt graag vis in de rivier.","In de winter houdt hij een lange rustperiode."],
+"Đại bàng đầu trắng":["Amerikaanse zeearend","Noord-Amerika","De zeearend heeft grote vleugels en scherpe ogen.","Hij bouwt een enorm nest hoog in een boom."],
+"Bò rừng bizon":["Bizon","Graslanden van Noord-Amerika","De bizon heeft een grote, harige schouderbult.","Bizonfamilies trekken samen over de graslanden."],
+"Chó sói":["Wolf","Bossen van Canada","Wolven leven vaak in een roedel.","Ze huilen om met elkaar te praten."],
+"Tuần lộc":["Rendier","Koude gebieden in het noorden","Het rendier heeft een groot gewei.","Zijn vacht helpt hem warm te blijven."],
+"Lạc đà":["Dromedaris","Sahara en andere woestijnen","De dromedaris heeft één bult op zijn rug.","Zijn lichaam is goed aangepast aan de woestijn."],
+"Lạc đà Llama":["Lama","Andesgebergte","De lama woont hoog in de bergen.","Zijn zachte vacht houdt hem warm."],
+"Cáo":["Vos","Bossen van Europa","De vos heeft een pluimstaart en rode vacht.","Hij is slim en beweegt heel stil."],
+"Cá mập":["Haai","Warme zeeën","De haai zwemt door de zee met sterke vinnen.","Hij heeft meerdere rijen tanden."],
+"Cá heo":["Dolfijn","Stille Oceaan","Dolfijnen zijn slimme zwemmers.","Ze maken geluiden om elkaar te vinden."],
+"Hải cẩu":["Zeehond","Koude noordelijke zeeën","De zeehond zwemt heel goed.","Op het ijs rust hij lekker uit."],
+"Đười ươi":["Orang-oetan","Regenwouden van Borneo","De orang-oetan heeft lange armen.","Hij leeft meestal hoog in de bomen."],
+"Rồng Komodo":["Komodovaraan","Eilanden van Indonesië","De komodovaraan is een heel grote hagedis.","Hij leeft op een paar eilanden."],
+"Chim công":["Pauw","India","De pauw heeft prachtige veren.","Hij spreidt zijn staart als een grote waaier."],
+"Hồng hạc":["Flamingo","Ondiepe meren en lagunes","De flamingo heeft lange poten.","Zijn veren zijn vaak roze."],
+"Ong mật":["Honingbij","Weiden en tuinen","De honingbij bezoekt bloemen.","Ze maakt honing in de bijenkorf."],
+"Bướm vua":["Monarchvlinder","Noord-Amerika","De monarchvlinder heeft oranje en zwarte vleugels.","Hij maakt een lange reis als de seizoenen veranderen."],
+"Kiến":["Mier","Bijna overal op het land","Mieren wonen samen in een nest.","Ze werken samen en dragen voedsel."],
+"Ếch":["Kikker","Vijvers en vochtige bossen","De kikker springt met sterke achterpoten.","Zijn huid blijft graag vochtig."],
+"Cú mèo":["Uil","Bossen","De uil kan goed zien in het donker.","Hij vliegt bijna zonder geluid."],
+"Thỏ":["Konijn","Weiden en bosranden","Het konijn heeft lange oren.","Hij hupt snel en knabbelt aan planten."],
+"Nhím":["Egel","Tuinen en bosranden","De egel heeft stekels op zijn rug.","Overdag verstopt hij zich graag."],
+"Sóc":["Eekhoorn","Bossen van Europa","De eekhoorn klimt snel in bomen.","Hij verstopt nootjes voor later."],
+"Rái cá":["Zeeotter","Kustwateren van de Stille Oceaan","De zeeotter drijft vaak op zijn rug.","Hij gebruikt soms een steen om schelpen open te maken."],
+"Dơi":["Vleermuis","Bossen en grotten","De vleermuis vliegt vooral in de avond.","Hij gebruikt geluid om de weg te vinden."],
+"Cua đỏ":["Rode krab","Christmas Island","Rode krabben trekken soms met duizenden tegelijk.","Ze lopen van het bos naar de zee."],
+"Rắn hổ mang":["Cobra","Bossen en graslanden van India","De cobra kan zijn halskap spreiden.","Hij blijft liever uit de buurt van mensen."],
+"Cá hề":["Clownvis","Koraalriffen","De clownvis woont tussen de tentakels van een zeeanemoon.","Zijn oranje-witte strepen vallen goed op."],
+"Ốc sên":["Slak","Tuinen en vochtige plekken","De slak draagt zijn huisje op zijn rug.","Hij beweegt langzaam over de grond."],
+"Chim ruồi":["Kolibrie","Amerikaanse tropen","De kolibrie kan stil in de lucht blijven hangen.","Hij drinkt nectar uit bloemen."],
+"Bọ rùa":["Lieveheersbeestje","Tuinen en velden","Het lieveheersbeestje heeft vaak rode vleugels met stippen.","Het helpt planten door bladluizen te eten."]
+};
+var LANG="vi",gameTarget=null,animalAudio=null,habitatRequest=0,audioRequest=0;
+var REGION={
+ "Sư tử":["châu Phi","Afrika"],"Voi":["châu Á","Azië"],"Kangaroo":["châu Đại Dương","Oceanië"],
+ "Gấu trúc":["châu Á","Azië"],"Hươu cao cổ":["châu Phi","Afrika"],"Cá heo":["Thái Bình Dương","de Stille Oceaan"],
+ "Gấu Bắc Cực":["Bắc Cực","het Noordpoolgebied"]
+};
+function textFor(a,field){var n=NL[a.n];if(LANG==="nl"&&n){return field==="n"?n[0]:field==="w"?n[1]:field==="a"?n[2]:n[3]}return field==="n"?a.n:field==="w"?a.w:field==="a"?a.a:a.b}
+function setLanguage(lang){
+  LANG=lang;document.documentElement.lang=lang;
+  $("lang").textContent=lang==="vi"?"🇳🇱 Nederlands":"🇻🇳 Tiếng Việt";
+  $("hint").textContent=lang==="vi"?"Chạm vào con vật nhé! Quả địa cầu sẽ đưa Tommy đến nơi bạn ấy sống.":"Tik op een dier! De wereldbol brengt Tommy naar zijn leefgebied.";
+  $("game").textContent=lang==="vi"?"🎯 Trò chơi tìm con vật":"🎯 Zoek het dier";
+  $("play").textContent=lang==="vi"?"🗣️ Nghe tên và câu chuyện":"🗣️ Luister naar de naam en het verhaal";
+  $("sound").textContent=lang==="vi"?"🐾 Tiếng kêu":"🐾 Dierengeluid";
+  $("habitatLabel").textContent=lang==="vi"?"🏞️ Nơi sinh sống":"🏞️ Leefgebied";
+  $("key").style.display=lang==="vi"?"flex":"none";
+  if(cur){$("name").textContent=textFor(cur,"n");$("where").textContent="📍 "+textFor(cur,"w");$("s1").textContent=textFor(cur,"a");$("s2").textContent=textFor(cur,"b")}
+  if(gameTarget)announceTarget();
+}
+function announceTarget(){
+  if(!gameTarget)return;
+  var name=textFor(gameTarget,"n"),region=(REGION[gameTarget.n]||["nơi sinh sống của bạn ấy","zijn leefgebied"])[LANG==="vi"?0:1];
+  $("gameStatus").textContent=LANG==="vi"?"Tommy ơi, tìm "+name+" ở "+region+" nhé!":"Tommy, zoek de "+name+" in "+region+"!";
+}
+function speak(a){
+  try{
+    var s=window.speechSynthesis;if(!s)return;s.cancel();
+    var lang=LANG==="nl"?"nl-NL":"vi-VN";
+    var line=textFor(a,"n")+". "+textFor(a,"a")+" "+textFor(a,"b");
+    var u=new SpeechSynthesisUtterance(line);u.lang=lang;u.rate=.82;u.pitch=1.08;
+    var voices=s.getVoices(),v=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(LANG==="nl"?"nl":"vi")===0})[0];
+    if(v)u.voice=v;s.speak(u);
+  }catch(e){}
+}
+function commonsSearch(query,limit){
+  var url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(query)
+    +"&gsrnamespace=6&gsrlimit="+(limit||5)+"&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=800&format=json&origin=*";
+  return fetch(url).then(function(r){if(!r.ok)throw new Error("Commons request failed");return r.json()})
+    .then(function(j){var pages=j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k]}):[];
+      return pages.map(function(p){var i=p.imageinfo&&p.imageinfo[0];return i?{url:i.thumburl||i.url,raw:i.url,mime:i.mime||"",title:p.title,page:i.descriptionurl}:null}).filter(Boolean)});
+}
+function loadHabitat(a){
+  var id=++habitatRequest,img=$("habitatPhoto");
+  img.style.opacity=".35";img.removeAttribute("src");
+  var query=(a.habitatQuery||("wild "+WK[a.n]+" in natural habitat "+((NL[a.n]&&NL[a.n][1])||a.w)))+" filetype:bitmap";
+  commonsSearch(query,5).then(function(items){
+    if(id!==habitatRequest||cur!==a)return;
+    var chosen=items.filter(function(x){return x.mime.indexOf("image/")===0})[0];
+    if(chosen){img.onload=function(){img.style.opacity="1"};img.onerror=function(){img.style.opacity=".35"};img.src=chosen.url;$("habitatCredit").textContent="Wikimedia Commons · "+chosen.title.replace(/^File:/,"")}
+    else $("habitatCredit").textContent=LANG==="vi"?"Chưa tìm được ảnh môi trường sống.":"Geen foto van het leefgebied gevonden.";
+  }).catch(function(){if(id===habitatRequest&&cur===a)$("habitatCredit").textContent=LANG==="vi"?"Không tải được ảnh môi trường sống.":"De foto van het leefgebied kon niet laden."});
+}
+function playAnimalSound(a){
+  var id=++audioRequest;
+  if(animalAudio){animalAudio.pause();animalAudio=null}
+  $("sound").disabled=true;$("sound").textContent=LANG==="vi"?"🔎 Đang tìm tiếng kêu…":"🔎 Geluid zoeken…";
+  var term=a.soundQuery||((WK[a.n]||a.n)+" animal sound");
+  commonsSearch("filetype:audio "+term,8).then(function(items){
+    if(id!==audioRequest||cur!==a)return;
+    var audio=items.filter(function(x){return x.mime.indexOf("audio/")===0&&x.raw})[0];
+    if(!audio){
+      $("sound").disabled=false;$("sound").textContent=LANG==="vi"?"🔈 Chưa có tiếng kêu":"🔈 Geen geluid gevonden";
+      $("gameStatus").textContent=LANG==="vi"?"Chưa tìm thấy bản ghi âm cho con vật này.":"Voor dit dier is geen opname gevonden.";
+      return;
+    }
+    animalAudio=new Audio(audio.raw);
+    animalAudio.play().then(function(){
+      $("sound").disabled=false;$("sound").textContent=LANG==="vi"?"🔊 Đang phát tiếng kêu":"🔊 Geluid afspelen";
+    }).catch(function(){
+      $("sound").disabled=false;$("sound").textContent=LANG==="vi"?"▶️ Chạm để nghe tiếng kêu":"▶️ Tik om te luisteren";
+    });
+    animalAudio.onended=function(){$("sound").textContent=LANG==="vi"?"🐾 Tiếng kêu":"🐾 Dierengeluid"};
+  }).catch(function(){
+    if(id===audioRequest){$("sound").disabled=false;$("sound").textContent=LANG==="vi"?"🐾 Thử lại tiếng kêu":"🐾 Opnieuw proberen"}
+  });
+}
+function startGame(){
+  var pool=ANIMALS.filter(function(a){return a.n==="Voi"||a.n==="Sư tử"||a.n==="Kangaroo"||a.n==="Gấu trúc"||a.n==="Hươu cao cổ"||a.n==="Cá heo"||a.n==="Gấu Bắc Cực"});
+  gameTarget=pool[Math.floor(Math.random()*pool.length)];announceTarget();
+}
+
 function photo(a){
-  var im=$("photo");im.style.display="none";im.removeAttribute("src");
+  var im=$("photo"),gallery=$("gallery"),hasMainPhoto=false;
+  im.style.display="none";im.removeAttribute("src");gallery.innerHTML="";
+  $("credit").textContent="Ảnh: Wikimedia Commons";
   var t=WK[a.n];if(!t||!window.fetch)return;
-  var put=function(u){if(cur===a&&u){im.onload=function(){im.style.display="block";$("big").style.display="none"};im.src=u}};
-  if(PC[t]!==undefined)return put(PC[t]);
-  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){PC[t]=j.thumbnail?j.thumbnail.source:"";put(PC[t])}).catch(function(){});
+  var setMain=function(u,alt){
+    if(cur!==a||!u)return;
+    im.onload=function(){if(cur===a){hasMainPhoto=true;im.style.display="block";$("big").style.display="none"}};
+    im.onerror=function(){im.style.display="none";$("big").style.display=""};
+    im.alt=alt||a.n;im.src=u;
+  };
+  // First use the Wikipedia article's lead image as a reliable first photo.
+  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t))
+    .then(function(r){if(!r.ok)throw new Error("Wikipedia image unavailable");return r.json()})
+    .then(function(j){if(cur!==a)return;if(j.thumbnail&&j.thumbnail.source)setMain(j.thumbnail.source,a.n)});
+  // Add several related photographs from Wikimedia Commons.
+  var api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="
+    +encodeURIComponent("filetype:bitmap "+t)
+    +"&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*";
+  fetch(api).then(function(r){if(!r.ok)throw new Error("Commons images unavailable");return r.json()})
+    .then(function(j){
+      if(cur!==a)return;
+      var pages=j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k]}):[];
+      var items=pages.map(function(p){
+        var info=p.imageinfo&&p.imageinfo[0];return info?{url:info.thumburl||info.url,page:info.descriptionurl,title:p.title}:null;
+      }).filter(function(v){return v&&v.url});
+      if(!items.length)return;
+      if(!hasMainPhoto)setMain(items[0].url,a.n);
+      items.slice(0,3).forEach(function(item,index){
+        var thumb=document.createElement("img");thumb.src=item.url;thumb.alt=a.n+" – ảnh "+(index+1);
+        thumb.title=item.title||a.n;thumb.loading="lazy";
+        thumb.onclick=function(){setMain(item.url,a.n);Array.prototype.forEach.call(gallery.children,function(el){el.classList.remove("selected")});thumb.classList.add("selected")};
+        gallery.appendChild(thumb);
+      });
+      if(gallery.firstChild)gallery.firstChild.classList.add("selected");
+      $("credit").textContent="Ảnh: Wikipedia / Wikimedia Commons";
+    }).catch(function(){});
 }
 function show(a){
-  cur=a;$("big").textContent=a.e;$("big").style.display="";photo(a);$("name").textContent=a.n;$("where").textContent="📍 "+a.w;$("s1").textContent=a.a;$("s2").textContent=a.b;
-  $("card").className="on";$("hint").style.display="none";
-  g.controls().autoRotate=false;g.pointOfView({lat:a.lat,lng:a.lng,altitude:Math.min(g.pointOfView().altitude,2.2)},800);speak(a);
+  cur=a;
+  ANIMALS.forEach(function(x){if(x.el)x.el.classList.toggle("selected",x===a)});
+  $("big").textContent=a.e;$("big").style.display="";photo(a);
+  $("name").textContent=textFor(a,"n");$("where").textContent="📍 "+textFor(a,"w");
+  $("s1").textContent=textFor(a,"a");$("s2").textContent=textFor(a,"b");
+  $("card").className="on";
+  g.controls().autoRotate=false;
+  // Turn the globe to the animal's habitat, then gently zoom in.
+  g.pointOfView({lat:a.lat,lng:a.lng,altitude:1.35},1350);
+  loadHabitat(a);speak(a);
+  if(gameTarget){
+    if(gameTarget===a){
+      $("gameStatus").textContent=LANG==="vi"?"🎉 Giỏi quá Tommy! Con tìm đúng rồi!":"🎉 Goed gedaan, Tommy! Je hebt het dier gevonden!";
+      gameTarget=null;
+    }else{
+      $("gameStatus").textContent=LANG==="vi"?"Đúng hướng rồi! Hãy tìm con vật trong lời nhắn nhé.":"Goed geprobeerd! Zoek het dier uit de opdracht.";
+    }
+  }
+  playAnimalSound(a);
 }
 var g=Globe()($("globe"))
   .globeImageUrl(makeTexture())
@@ -172,7 +399,7 @@ var g=Globe()($("globe"))
   .atmosphereColor("#8bcfff")
   .width(innerWidth).height(innerHeight)
   .htmlElementsData(ANIMALS).htmlLat("lat").htmlLng("lng").htmlAltitude(0.01)
-  .htmlElement(function(a){var d=document.createElement("div");d.className="pin";d.innerHTML="<span></span>";d.firstChild.textContent=a.e;d.title=a.n;d.setAttribute("role","button");d.setAttribute("aria-label",a.n);
+  .htmlElement(function(a){var d=document.createElement("div");d.className="pin";var sp=document.createElement("span");sp.textContent=a.e;d.appendChild(sp);d.title=a.n;d.setAttribute("role","button");d.setAttribute("aria-label","Xem "+a.n);
     d.onclick=function(){show(a)};a.el=d;return d});
 
 // Natural Earth 1:50m country polygons: more detailed coastlines and borders
@@ -244,6 +471,7 @@ fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geo
   .catch(function(err){console.warn("Country layer/labels unavailable; using fallback globe texture:",err)});
 
 g.pointOfView({lat:10,lng:100,altitude:2.8});
+$("gameStatus").textContent="";
 g.controls().enableZoom=true;g.controls().minDistance=130;g.controls().maxDistance=420;g.controls().zoomSpeed=0.7;
 // Ẩn con vật ở mặt sau quả địa cầu
 function vis(){
@@ -251,11 +479,15 @@ function vis(){
   ANIMALS.forEach(function(a){
     if(!a.el)return;
     var d=Math.sin(la)*Math.sin(a.lat*r)+Math.cos(la)*Math.cos(a.lat*r)*Math.cos(lo-a.lng*r);
-    var ok=d>0.2&&(a.t!==2||p.altitude<1.5);var sz=Math.max(20,Math.min(42,16+p.altitude*10))*(a.t===2?0.75:1);a.el.style.fontSize=sz+"px";a.el.style.opacity=ok?1:0;a.el.style.pointerEvents=ok?"auto":"none";
+    var ok=d>0.2&&(a.t!==2||p.altitude<1.5);var sz=Math.max(28,Math.min(44,30+p.altitude*5))*(a.t===2?0.88:1);a.el.style.width=(sz+18)+"px";a.el.style.height=(sz+18)+"px";a.el.firstChild.style.fontSize=sz+"px";a.el.style.opacity=ok?1:0;a.el.style.pointerEvents=ok?"auto":"none";
   });
 }
 g.controls().addEventListener("change",vis);setTimeout(vis,300);
 $("play").onclick=function(){if(cur)speak(cur)};
+$("sound").onclick=function(){if(cur)playAnimalSound(cur)};
+$("lang").onclick=function(){setLanguage(LANG==="vi"?"nl":"vi")};
+$("game").onclick=startGame;
+setLanguage("vi");
 function closeCard(){$("card").className="";cur=null;if(window.speechSynthesis)speechSynthesis.cancel()}
 var dn=null;
 addEventListener("pointerdown",function(e){dn=[e.clientX,e.clientY]});
