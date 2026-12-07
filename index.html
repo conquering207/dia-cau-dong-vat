@@ -49,6 +49,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.27.2/dist/globe.gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
 <script>
 var ANIMALS=[
 {n:"Sư tử",e:"🦁",lat:-3,lng:37,w:"Thảo nguyên châu Phi",a:"Sư tử sống thành đàn gọi là bầy sư tử.",b:"Sư tử đực có bờm to rất oai phong."},
@@ -174,9 +175,8 @@ var g=Globe()($("globe"))
   .htmlElement(function(a){var d=document.createElement("div");d.className="pin";d.innerHTML="<span></span>";d.firstChild.textContent=a.e;d.title=a.n;d.setAttribute("role","button");d.setAttribute("aria-label",a.n);
     d.onclick=function(){show(a)};a.el=d;return d});
 
-// Natural Earth 1:110m country polygons.
-// Each country is filled with a continent-specific color and outlined so the
-// continental shapes and country borders remain legible on the 3D globe.
+// Natural Earth 1:50m country polygons: more detailed coastlines and borders
+// than the 1:110m overview layer. Data is public-domain Natural Earth.
 var CONTINENT_COLORS = {
   "Africa": "#d9a85b",
   "Asia": "#e6c96f",
@@ -186,24 +186,62 @@ var CONTINENT_COLORS = {
   "Oceania": "#b39bd8",
   "Antarctica": "#e9f1f5"
 };
-fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson")
-  .then(function(r){if(!r.ok)throw new Error("Natural Earth country data unavailable");return r.json()})
+var CONTINENT_LABELS = [
+  {text:"CHÂU PHI",lat:2,lng:20,kind:"continent"},
+  {text:"CHÂU Á",lat:43,lng:88,kind:"continent"},
+  {text:"CHÂU ÂU",lat:52,lng:17,kind:"continent"},
+  {text:"BẮC MỸ",lat:43,lng:-103,kind:"continent"},
+  {text:"NAM MỸ",lat:-19,lng:-61,kind:"continent"},
+  {text:"CHÂU ĐẠI DƯƠNG",lat:-25,lng:145,kind:"continent"},
+  {text:"NAM CỰC",lat:-78,lng:0,kind:"continent"}
+];
+// Country names use Natural Earth's ADMIN field; centroid positions come from
+// the full polygon geometry, not approximate hand-placed coordinates.
+fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson")
+  .then(function(r){if(!r.ok)throw new Error("Natural Earth 50m country data unavailable");return r.json()})
   .then(function(data){
-    g.polygonsData(data.features)
+    var features=data.features||[];
+    g.polygonsData(features)
       .polygonGeoJsonGeometry(function(f){return f.geometry})
-      .polygonAltitude(0.006)
+      .polygonAltitude(0.008)
       .polygonCapColor(function(f){
-        var continent = f.properties && f.properties.CONTINENT;
-        return CONTINENT_COLORS[continent] || "#8fd48a";
+        var c=f.properties&&f.properties.CONTINENT;
+        return CONTINENT_COLORS[c]||"#8fd48a";
       })
       .polygonSideColor(function(f){
-        var continent = f.properties && f.properties.CONTINENT;
-        return CONTINENT_COLORS[continent] || "#8fd48a";
+        var c=f.properties&&f.properties.CONTINENT;
+        return CONTINENT_COLORS[c]||"#8fd48a";
       })
-      .polygonStrokeColor(function(){return "rgba(25,55,75,0.82)"})
-      .polygonsTransitionDuration(650);
+      .polygonStrokeColor(function(){return "rgba(12,31,52,0.98)"})
+      .polygonsTransitionDuration(450);
+
+    var countryLabels=features.map(function(f){
+      var p=f.properties||{}, center=d3.geoCentroid(f);
+      return {
+        text:p.ADMIN||p.NAME||p.NAME_EN||"",
+        lat:center[1],lng:center[0],kind:"country"
+      };
+    }).filter(function(d){return d.text&&isFinite(d.lat)&&isFinite(d.lng)});
+    g.labelsData(CONTINENT_LABELS.concat(countryLabels))
+      .labelLat("lat")
+      .labelLng("lng")
+      .labelText("text")
+      .labelColor(function(d){return d.kind==="continent"?"#fff2b5":"#10263b"})
+      .labelSize(function(d){return d.kind==="continent"?0.95:0.48})
+      .labelAltitude(function(d){return d.kind==="continent"?0.025:0.012})
+      .labelResolution(3)
+      .labelDotRadius(0)
+      .labelIncludeDot(false)
+      .labelVisibility(function(d){
+        var p=g.pointOfView(),r=Math.PI/180;
+        var la=p.lat*r,lo=p.lng*r,al=d.lat*r,ao=d.lng*r;
+        var front=Math.sin(la)*Math.sin(al)+Math.cos(la)*Math.cos(al)*Math.cos(lo-ao);
+        if(front<0.12)return false;
+        // Continent names stay visible; country names appear as the user zooms in.
+        return d.kind==="continent" ? p.altitude>1.0 : p.altitude<1.75;
+      });
   })
-  .catch(function(err){console.warn("Using fallback globe texture:",err)});
+  .catch(function(err){console.warn("Country layer/labels unavailable; using fallback globe texture:",err)});
 
 g.pointOfView({lat:10,lng:100,altitude:2.8});
 g.controls().enableZoom=true;g.controls().minDistance=130;g.controls().maxDistance=420;g.controls().zoomSpeed=0.7;
