@@ -40,50 +40,44 @@ button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;
 button.ghost{background:transparent;color:var(--ink);border:2px solid currentColor}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
-#topbar{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
-#hint{position:static;max-width:900px;font-size:19px;line-height:1.15}
-#controls{display:flex;gap:8px;pointer-events:auto;justify-content:center;flex-wrap:wrap}
-button.small{font-size:15px;padding:6px 13px;background:#fff8e8;color:#2b2140;box-shadow:0 3px 12px #0005}
-#gameStatus{min-height:23px;text-align:center;color:#fff4bb;font-size:17px;font-weight:700;text-shadow:0 2px 6px #000b}
-#habitatWrap{margin-top:5px;padding-top:5px;border-top:1px solid #0002}
-.mediaLabel{font-size:13px;font-weight:700;margin-bottom:4px}
-#habitatPhoto{display:block;width:174px;height:92px;object-fit:cover;border-radius:13px;background:#e8e1cf}
-#habitatCredit{font-size:10px;opacity:.65;line-height:1.15;margin-top:3px}
-#sound{font-size:15px;padding:8px 12px}
+
+/* Compact child-friendly controls */
+#topbar{position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
+#controls{display:flex;gap:7px;align-items:center;justify-content:flex-end;pointer-events:auto}
+button.small{font-size:15px;padding:9px 13px;background:#fff8e8;color:#2b2140;box-shadow:0 3px 12px #0005;border-radius:22px}
+button.langBtn{min-width:62px;font-weight:800}
+button.gameBtn{font-weight:800}
+#gameStatus{display:none}
+#habitatWrap,#habitatLabel,#habitatPhoto,#habitatCredit{display:none!important}
+#animalMedia{width:174px}
+#card{max-height:62vh;overflow:auto}
 #row{flex-wrap:wrap}
 .pin.selected{animation:chosenAnimal .85s ease-in-out infinite;z-index:4;border-color:#ffb12b;box-shadow:0 0 0 5px #ffcf5c88,0 8px 24px #0009}
 @keyframes chosenAnimal{0%,100%{transform:scale(1)}50%{transform:scale(1.22) rotate(-4deg)}}
-#card{max-height:58vh;overflow:auto}
 @media(max-width:520px){
- #topbar{gap:4px}#hint{font-size:15px;padding:0 8px}
- button.small{font-size:13px;padding:5px 10px}
- #card{max-height:60vh}
+ #topbar{top:calc(8px + env(safe-area-inset-top,0px));right:8px}
+ button.small{font-size:13px;padding:7px 10px}
+ #card{max-height:54vh}
  #animalMedia{width:116px}
- #habitatPhoto{width:116px;height:76px}
- #sound{font-size:13px;padding:7px 10px}
- #row button{font-size:14px;padding:7px 10px}
+ #row button{font-size:13px;padding:7px 9px}
 }
 
-@media(max-width:520px){#card{padding:12px;gap:10px;max-height:46vh;overflow:auto}#animalMedia{width:116px}#photo{width:116px;height:112px}#gallery img{width:34px;height:34px}#name{font-size:24px}#txt p{font-size:16px}#big{font-size:48px}.pin{width:50px;height:50px;border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.pin{animation:none;transition:none}}
 </style>
 </head>
 <body>
 <div id="globe"></div>
 <div id="topbar">
-  <div id="hint">Chạm vào con vật nhé! Quả địa cầu sẽ đưa Tommy đến nơi bạn ấy sống.</div>
   <div id="controls">
-    <button id="lang" class="small">🇳🇱 Nederlands</button>
-    <button id="game" class="small">🎯 Trò chơi tìm con vật</button>
+    <button id="game" class="small gameBtn" aria-label="Bắt đầu trò chơi">🎯 <span id="gameLabel">Tìm con vật</span></button>
+    <button id="lang" class="small langBtn" aria-label="Chuyển ngôn ngữ">🇳🇱 NL</button>
   </div>
   <div id="gameStatus" aria-live="polite"></div>
 </div>
-<div id="key"><span><i style="background:#ecd08a"></i>Sa mạc</span><span><i style="background:#2f9e5b"></i>Rừng nhiệt đới</span><span><i style="background:#4f8f6a"></i>Rừng lạnh</span><span><i style="background:#cfc86a"></i>Thảo nguyên</span><span><i style="background:#9a8f80"></i>Núi</span><span><i style="background:#f3f6f8"></i>Băng</span><span><i style="background:#3b82c4"></i>Biển</span></div>
 <div id="card" role="region" aria-live="polite">
   <div id="big" aria-hidden="true"></div><div id="animalMedia">
     <img id="photo" alt="Ảnh động vật" loading="lazy">
     <div id="gallery" aria-label="Thêm hình ảnh động vật"></div>
-    <div id="habitatWrap"><div class="mediaLabel" id="habitatLabel">🏞️ Nơi sinh sống</div><img id="habitatPhoto" alt="Môi trường sống tự nhiên" loading="lazy"><div id="habitatCredit">Ảnh môi trường sống: Wikimedia Commons</div></div>
     <div id="credit">Ảnh: Wikipedia / Wikimedia Commons</div>
   </div>
   <div id="txt">
@@ -190,13 +184,34 @@ function makeTexture(){
   return c.toDataURL();
 }
 var $=function(i){return document.getElementById(i)},cur=null;
-function speak(a){
+function chooseVoice(lang){
+  var voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];
+  var prefix=lang.slice(0,2).toLowerCase();
+  var matches=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(prefix)===0});
+  if(prefix==="nl"){
+    return matches.find(function(v){return /nl-nl/i.test(v.lang)&&/natural|colette|flemish|dutch/i.test(v.name)}) ||
+      matches.find(function(v){return /nl-nl/i.test(v.lang)}) || matches[0] || null;
+  }
+  return matches.find(function(v){return /vi-vn/i.test(v.lang)}) || matches[0] || null;
+}
+function speakLine(line,lang,rate){
   try{
-    var s=window.speechSynthesis;if(!s)return;s.cancel();
-    var u=new SpeechSynthesisUtterance(a.n+". "+a.a+" "+a.b);u.lang="vi-VN";u.rate=.85;u.pitch=1.1;
-    var v=s.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("vi")===0})[0];if(v)u.voice=v;
-    s.speak(u);
+    var synth=window.speechSynthesis;if(!synth)return;synth.cancel();
+    var u=new SpeechSynthesisUtterance(line);
+    u.lang=lang;u.rate=rate||0.88;u.pitch=1.02;
+    var voice=chooseVoice(lang);if(voice)u.voice=voice;
+    synth.speak(u);
   }catch(e){}
+}
+function speak(a){
+  var lang=LANG==="nl"?"nl-NL":"vi-VN";
+  var line;
+  if(LANG==="nl"){
+    line=textFor(a,"n")+". "+textFor(a,"a")+" "+textFor(a,"b");
+  }else{
+    line=textFor(a,"n")+". "+textFor(a,"a")+" "+textFor(a,"b");
+  }
+  speakLine(line,lang,LANG==="nl"?0.88:0.84);
 }
 var WK={"Sư tử":"Lion","Voi":"Asian elephant","Gấu trúc":"Giant panda","Kangaroo":"Red kangaroo","Koala":"Koala","Chim cánh cụt":"Emperor penguin","Gấu Bắc Cực":"Polar bear","Hổ":"Tiger","Cá voi":"Blue whale","Hươu cao cổ":"Giraffe","Khỉ đột":"Gorilla","Báo đốm":"Jaguar","Con lười":"Sloth","Rùa khổng lồ":"Galápagos tortoise","Hà mã":"Hippopotamus","Ngựa vằn":"Plains zebra","Tê giác":"Indian rhinoceros","Cá sấu":"Saltwater crocodile","Gấu nâu":"Brown bear","Đại bàng đầu trắng":"Bald eagle","Bò rừng bizon":"American bison","Chó sói":"Gray wolf","Tuần lộc":"Reindeer","Lạc đà":"Dromedary","Lạc đà Llama":"Llama","Cáo":"Red fox","Cá mập":"Great white shark","Cá heo":"Bottlenose dolphin","Hải cẩu":"Harbor seal","Đười ươi":"Bornean orangutan","Rồng Komodo":"Komodo dragon","Chim công":"Indian peafowl","Hồng hạc":"Flamingo","Ong mật":"Western honey bee","Bướm vua":"Monarch butterfly","Kiến":"Ant","Ếch":"Frog","Cú mèo":"Owl","Thỏ":"European rabbit","Nhím":"European hedgehog","Sóc":"Red squirrel","Rái cá":"Sea otter","Dơi":"Bat","Cua đỏ":"Christmas Island red crab","Rắn hổ mang":"Indian cobra","Cá hề":"Clownfish","Ốc sên":"Snail","Chim ruồi":"Hummingbird","Bọ rùa":"Coccinellidae"},
 PC={};
@@ -253,7 +268,7 @@ var NL={
 "Chim ruồi":["Kolibrie","Amerikaanse tropen","De kolibrie kan stil in de lucht blijven hangen.","Hij drinkt nectar uit bloemen."],
 "Bọ rùa":["Lieveheersbeestje","Tuinen en velden","Het lieveheersbeestje heeft vaak rode vleugels met stippen.","Het helpt planten door bladluizen te eten."]
 };
-var LANG="vi",gameTarget=null,animalAudio=null,habitatRequest=0,audioRequest=0;
+var LANG="vi",gameTarget=null,animalAudio=null,audioRequest=0;
 var REGION={
  "Sư tử":["châu Phi","Afrika"],"Voi":["châu Á","Azië"],"Kangaroo":["châu Đại Dương","Oceanië"],
  "Gấu trúc":["châu Á","Azië"],"Hươu cao cổ":["châu Phi","Afrika"],"Cá heo":["Thái Bình Dương","de Stille Oceaan"],
@@ -262,20 +277,20 @@ var REGION={
 function textFor(a,field){var n=NL[a.n];if(LANG==="nl"&&n){return field==="n"?n[0]:field==="w"?n[1]:field==="a"?n[2]:n[3]}return field==="n"?a.n:field==="w"?a.w:field==="a"?a.a:a.b}
 function setLanguage(lang){
   LANG=lang;document.documentElement.lang=lang;
-  $("lang").textContent=lang==="vi"?"🇳🇱 Nederlands":"🇻🇳 Tiếng Việt";
-  $("hint").textContent=lang==="vi"?"Chạm vào con vật nhé! Quả địa cầu sẽ đưa Tommy đến nơi bạn ấy sống.":"Tik op een dier! De wereldbol brengt Tommy naar zijn leefgebied.";
-  $("game").textContent=lang==="vi"?"🎯 Trò chơi tìm con vật":"🎯 Zoek het dier";
+  $("lang").textContent=lang==="vi"?"🇳🇱 NL":"🇻🇳 VI";
+  $("gameLabel").textContent=lang==="vi"?"Tìm con vật":"Zoek een dier";
   $("play").textContent=lang==="vi"?"🗣️ Nghe tên và câu chuyện":"🗣️ Luister naar de naam en het verhaal";
   $("sound").textContent=lang==="vi"?"🐾 Tiếng kêu":"🐾 Dierengeluid";
-  $("habitatLabel").textContent=lang==="vi"?"🏞️ Nơi sinh sống":"🏞️ Leefgebied";
-  $("key").style.display=lang==="vi"?"flex":"none";
-  if(cur){$("name").textContent=textFor(cur,"n");$("where").textContent="📍 "+textFor(cur,"w");$("s1").textContent=textFor(cur,"a");$("s2").textContent=textFor(cur,"b")}
+    if(cur){$("name").textContent=textFor(cur,"n");$("where").textContent="📍 "+textFor(cur,"w");$("s1").textContent=textFor(cur,"a");$("s2").textContent=textFor(cur,"b")}
   if(gameTarget)announceTarget();
 }
 function announceTarget(){
   if(!gameTarget)return;
-  var name=textFor(gameTarget,"n"),region=(REGION[gameTarget.n]||["nơi sinh sống của bạn ấy","zijn leefgebied"])[LANG==="vi"?0:1];
-  $("gameStatus").textContent=LANG==="vi"?"Tommy ơi, tìm "+name+" ở "+region+" nhé!":"Tommy, zoek de "+name+" in "+region+"!";
+  var name=textFor(gameTarget,"n");
+  var hetDieren=["nijlpaard","konijn","lieveheersbeestje","paard","varken","schaap","hert","insect"];
+  var article=hetDieren.some(function(w){return name.toLowerCase().indexOf(w)>=0})?"het ":"de ";
+  var line=LANG==="vi" ? "Tommy ơi, con "+name+" đâu rồi?" : "Tommy, waar is "+article+name+"?";
+  speakLine(line, LANG==="nl"?"nl-NL":"vi-VN", 0.78);
 }
 function speak(a){
   try{
@@ -293,17 +308,6 @@ function commonsSearch(query,limit){
   return fetch(url).then(function(r){if(!r.ok)throw new Error("Commons request failed");return r.json()})
     .then(function(j){var pages=j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k]}):[];
       return pages.map(function(p){var i=p.imageinfo&&p.imageinfo[0];return i?{url:i.thumburl||i.url,raw:i.url,mime:i.mime||"",title:p.title,page:i.descriptionurl}:null}).filter(Boolean)});
-}
-function loadHabitat(a){
-  var id=++habitatRequest,img=$("habitatPhoto");
-  img.style.opacity=".35";img.removeAttribute("src");
-  var query=(a.habitatQuery||("wild "+WK[a.n]+" in natural habitat "+((NL[a.n]&&NL[a.n][1])||a.w)))+" filetype:bitmap";
-  commonsSearch(query,5).then(function(items){
-    if(id!==habitatRequest||cur!==a)return;
-    var chosen=items.filter(function(x){return x.mime.indexOf("image/")===0})[0];
-    if(chosen){img.onload=function(){img.style.opacity="1"};img.onerror=function(){img.style.opacity=".35"};img.src=chosen.url;$("habitatCredit").textContent="Wikimedia Commons · "+chosen.title.replace(/^File:/,"")}
-    else $("habitatCredit").textContent=LANG==="vi"?"Chưa tìm được ảnh môi trường sống.":"Geen foto van het leefgebied gevonden.";
-  }).catch(function(){if(id===habitatRequest&&cur===a)$("habitatCredit").textContent=LANG==="vi"?"Không tải được ảnh môi trường sống.":"De foto van het leefgebied kon niet laden."});
 }
 function playAnimalSound(a){
   var id=++audioRequest;
@@ -382,13 +386,13 @@ function show(a){
   g.controls().autoRotate=false;
   // Turn the globe to the animal's habitat, then gently zoom in.
   g.pointOfView({lat:a.lat,lng:a.lng,altitude:1.35},1350);
-  loadHabitat(a);speak(a);
+  speak(a);
   if(gameTarget){
     if(gameTarget===a){
-      $("gameStatus").textContent=LANG==="vi"?"🎉 Giỏi quá Tommy! Con tìm đúng rồi!":"🎉 Goed gedaan, Tommy! Je hebt het dier gevonden!";
+      speakLine(LANG==="vi"?"Giỏi quá Tommy!":"Goed gedaan, Tommy!",LANG==="nl"?"nl-NL":"vi-VN",0.82);
       gameTarget=null;
     }else{
-      $("gameStatus").textContent=LANG==="vi"?"Đúng hướng rồi! Hãy tìm con vật trong lời nhắn nhé.":"Goed geprobeerd! Zoek het dier uit de opdracht.";
+      speakLine(LANG==="vi"?"Con thử lại nhé!":"Probeer het nog eens, Tommy!",LANG==="nl"?"nl-NL":"vi-VN",0.82);
     }
   }
   playAnimalSound(a);
@@ -471,7 +475,7 @@ fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geo
   .catch(function(err){console.warn("Country layer/labels unavailable; using fallback globe texture:",err)});
 
 g.pointOfView({lat:10,lng:100,altitude:2.8});
-$("gameStatus").textContent="";
+
 g.controls().enableZoom=true;g.controls().minDistance=130;g.controls().maxDistance=420;g.controls().zoomSpeed=0.7;
 // Ẩn con vật ở mặt sau quả địa cầu
 function vis(){
