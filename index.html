@@ -167,12 +167,44 @@ function show(a){
 }
 var g=Globe()($("globe"))
   .globeImageUrl(makeTexture())
-  .backgroundColor("#0b1d3a")
-  .atmosphereColor("#9fd3ff")
+  .backgroundColor("#071a33")
+  .atmosphereColor("#8bcfff")
   .width(innerWidth).height(innerHeight)
   .htmlElementsData(ANIMALS).htmlLat("lat").htmlLng("lng").htmlAltitude(0.01)
   .htmlElement(function(a){var d=document.createElement("div");d.className="pin";d.innerHTML="<span></span>";d.firstChild.textContent=a.e;d.title=a.n;d.setAttribute("role","button");d.setAttribute("aria-label",a.n);
     d.onclick=function(){show(a)};a.el=d;return d});
+
+// Natural Earth 1:110m country polygons.
+// Each country is filled with a continent-specific color and outlined so the
+// continental shapes and country borders remain legible on the 3D globe.
+var CONTINENT_COLORS = {
+  "Africa": "#d9a85b",
+  "Asia": "#e6c96f",
+  "Europe": "#7fc5a1",
+  "North America": "#78b7d8",
+  "South America": "#80bd78",
+  "Oceania": "#b39bd8",
+  "Antarctica": "#e9f1f5"
+};
+fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson")
+  .then(function(r){if(!r.ok)throw new Error("Natural Earth country data unavailable");return r.json()})
+  .then(function(data){
+    g.polygonsData(data.features)
+      .polygonGeoJsonGeometry(function(f){return f.geometry})
+      .polygonAltitude(0.006)
+      .polygonCapColor(function(f){
+        var continent = f.properties && f.properties.CONTINENT;
+        return CONTINENT_COLORS[continent] || "#8fd48a";
+      })
+      .polygonSideColor(function(f){
+        var continent = f.properties && f.properties.CONTINENT;
+        return CONTINENT_COLORS[continent] || "#8fd48a";
+      })
+      .polygonStrokeColor(function(){return "rgba(25,55,75,0.82)"})
+      .polygonsTransitionDuration(650);
+  })
+  .catch(function(err){console.warn("Using fallback globe texture:",err)});
+
 g.pointOfView({lat:10,lng:100,altitude:2.8});
 g.controls().enableZoom=true;g.controls().minDistance=130;g.controls().maxDistance=420;g.controls().zoomSpeed=0.7;
 // Ẩn con vật ở mặt sau quả địa cầu
