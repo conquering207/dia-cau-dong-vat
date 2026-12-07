@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Địa cầu động vật</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#0b1d3a;--card:#fff8e1;--ink:#2b2140;--accent:#ff8a3d;--accent-ink:#2b1500;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2a2440;--ink:#fff3d6;--accent:#ffb24d;--accent-ink:#2b1500}}
+:root[data-theme="dark"]{--card:#2a2440;--ink:#fff3d6;--accent:#ffb24d;--accent-ink:#2b1500}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font-family:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif}
+#globe{position:fixed;inset:0}
+#hint{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#ffe9a8;font-size:20px;font-weight:700;pointer-events:none;text-shadow:0 2px 6px #0008}
+#key{position:fixed;top:calc(48px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;pointer-events:none;font-size:13px;color:#fff}
+#key span{background:#0b1d3acc;border-radius:999px;padding:1px 9px 1px 6px;display:flex;align-items:center;gap:5px}
+#key i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.pin{font-size:34px;line-height:1;cursor:pointer;pointer-events:auto;transition:opacity .2s;filter:drop-shadow(0 2px 3px #0009);user-select:none;-webkit-tap-highlight-color:transparent}
+.pin span{display:block;transition:transform .15s}
+.pin:active span{transform:scale(1.3)}
+#photo{display:none;width:92px;height:92px;object-fit:cover;border-radius:18px;flex:none}
+#card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:0 8px 30px #0007;display:none;gap:14px;align-items:flex-start}
+#card.on{display:flex}
+#big{font-size:64px;line-height:1}
+#txt{flex:1;min-width:0}
+#name{margin:0;font-size:28px;font-weight:700;line-height:1.1}
+#where{margin:2px 0 6px;font-size:15px;opacity:.75}
+#txt p{margin:0 0 4px;font-size:18px;line-height:1.35}
+#row{display:flex;gap:8px;margin-top:8px}
+button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;padding:8px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid currentColor}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="globe"></div>
+<div id="hint">Chạm vào con vật nhé! Phóng to để thấy thêm.</div>
+<div id="key"><span><i style="background:#ecd08a"></i>Sa mạc</span><span><i style="background:#2f9e5b"></i>Rừng nhiệt đới</span><span><i style="background:#4f8f6a"></i>Rừng lạnh</span><span><i style="background:#cfc86a"></i>Thảo nguyên</span><span><i style="background:#9a8f80"></i>Núi</span><span><i style="background:#f3f6f8"></i>Băng</span><span><i style="background:#3b82c4"></i>Biển</span></div>
+<div id="card" role="region" aria-live="polite">
+  <div id="big"></div><img id="photo" alt="">
+  <div id="txt">
+    <h1 id="name"></h1>
+    <div id="where"></div>
+    <p id="s1"></p><p id="s2"></p>
+    <div id="row"><button id="play">🔊 Nghe lại</button></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.27.2/dist/globe.gl.min.js"></script>
+<script>
+var ANIMALS=[
+{n:"Sư tử",e:"🦁",lat:-3,lng:37,w:"Thảo nguyên châu Phi",a:"Sư tử sống thành đàn gọi là bầy sư tử.",b:"Sư tử đực có bờm to rất oai phong."},
+{n:"Voi",e:"🐘",lat:15,lng:101,w:"Rừng ở châu Á",a:"Voi là loài vật sống trên cạn to nhất khu rừng này.",b:"Voi dùng chiếc vòi dài để uống nước và lấy thức ăn."},
+{n:"Gấu trúc",e:"🐼",lat:30,lng:103,w:"Núi rừng Trung Quốc",a:"Gấu trúc có bộ lông đen trắng rất đáng yêu.",b:"Gấu trúc thích ăn tre cả ngày."},
+{n:"Kangaroo",e:"🦘",lat:-25,lng:130,w:"Nước Úc",a:"Kangaroo di chuyển bằng cách nhảy bằng hai chân sau.",b:"Kangaroo mẹ nuôi con nhỏ trong chiếc túi trước bụng."},
+{n:"Koala",e:"🐨",lat:-30,lng:152,w:"Rừng bạch đàn ở Úc",a:"Koala thích ôm cành cây bạch đàn.",b:"Koala ăn lá bạch đàn và ngủ rất nhiều."},
+{n:"Chim cánh cụt",e:"🐧",lat:-76,lng:20,w:"Nam Cực",a:"Chim cánh cụt không bay được nhưng bơi rất giỏi.",b:"Chim cánh cụt đứng sát nhau để giữ ấm."},
+{n:"Gấu Bắc Cực",e:"🐻",lat:78,lng:15,w:"Vùng băng giá Bắc Cực",a:"Gấu Bắc Cực có bộ lông trắng dày giữ ấm.",b:"Gấu Bắc Cực bơi giỏi và bắt cá dưới nước."},
+{n:"Hổ",e:"🐯",lat:22,lng:79,w:"Rừng ở Ấn Độ",a:"Hổ có bộ lông vàng với những sọc đen.",b:"Hổ là loài mèo lớn và chạy rất nhanh."},
+{n:"Cá voi",e:"🐋",lat:30,lng:-40,w:"Đại Tây Dương",a:"Cá voi sống dưới biển nhưng không phải là cá.",b:"Cá voi thở bằng lỗ trên đỉnh đầu."},
+{n:"Hươu cao cổ",e:"🦒",lat:-22,lng:17,w:"Châu Phi",a:"Hươu cao cổ là con vật cao nhất trên cạn.",b:"Hươu cao cổ dùng chiếc cổ dài để ăn lá trên ngọn cây."},
+{n:"Khỉ đột",e:"🦍",lat:0,lng:18,w:"Rừng rậm châu Phi",a:"Khỉ đột sống thành gia đình trong rừng.",b:"Khỉ đột ăn lá cây và trái cây."},
+{n:"Báo đốm",e:"🐆",lat:-5,lng:-60,w:"Rừng Amazon",a:"Báo đốm có bộ lông vàng với nhiều đốm đen.",b:"Báo đốm leo cây và bơi lội rất giỏi."},
+{n:"Con lười",e:"🦥",lat:10,lng:-84,w:"Rừng mưa Trung Mỹ",a:"Con lười di chuyển rất chậm trên cây.",b:"Con lười thường treo mình ngược trên cành cây."},
+{n:"Rùa khổng lồ",e:"🐢",lat:-1,lng:-90,w:"Quần đảo Galápagos",a:"Rùa khổng lồ có chiếc mai to bảo vệ cơ thể.",b:"Rùa khổng lồ có thể sống hơn một trăm năm."},
+{n:"Hà mã",e:"🦛",lat:8,lng:30,w:"Sông hồ châu Phi",a:"Hà mã ngâm mình trong nước gần như cả ngày.",b:"Hà mã có cái miệng rất to."},
+{n:"Ngựa vằn",e:"🦓",lat:-18,lng:31,w:"Thảo nguyên châu Phi",a:"Ngựa vằn có bộ lông sọc đen trắng.",b:"Mỗi con ngựa vằn có kiểu sọc riêng."},
+{n:"Tê giác",e:"🦏",lat:27,lng:84,w:"Đồng cỏ Nepal và Ấn Độ",a:"Tê giác có một hoặc hai chiếc sừng trên mũi.",b:"Tê giác có da dày như áo giáp."},
+{n:"Cá sấu",e:"🐊",lat:-14,lng:132,w:"Sông ngòi nước Úc",a:"Cá sấu sống dưới nước và trên bờ.",b:"Cá sấu có hàm khỏe và nhiều răng."},
+{n:"Gấu nâu",e:"🐻",lat:62,lng:-150,w:"Rừng Alaska",a:"Gấu nâu thích bắt cá hồi ở dòng sông.",b:"Gấu nâu ngủ đông suốt mùa lạnh."},
+{n:"Đại bàng đầu trắng",e:"🦅",lat:45,lng:-120,w:"Bắc Mỹ",a:"Đại bàng đầu trắng có đôi cánh rộng và đôi mắt rất tinh.",b:"Đại bàng làm tổ rất to trên cây cao."},
+{n:"Bò rừng bizon",e:"🦬",lat:44,lng:-103,w:"Đồng cỏ Bắc Mỹ",a:"Bò rừng bizon có thân hình to và bộ lông xù.",b:"Bò rừng bizon sống thành đàn lớn."},
+{n:"Chó sói",e:"🐺",lat:56,lng:-105,w:"Rừng Canada",a:"Chó sói sống và đi săn theo bầy.",b:"Chó sói hú vang để gọi nhau."},
+{n:"Tuần lộc",e:"🦌",lat:68,lng:28,w:"Vùng lạnh phía bắc",a:"Tuần lộc có cặp sừng lớn như cành cây.",b:"Tuần lộc chịu lạnh rất giỏi."},
+{n:"Lạc đà",e:"🐪",lat:25,lng:10,w:"Sa mạc Sahara",a:"Lạc đà có bướu trên lưng chứa mỡ để dự trữ năng lượng.",b:"Lạc đà đi qua sa mạc nóng mà không cần uống nước nhiều."},
+{n:"Lạc đà Llama",e:"🦙",lat:-15,lng:-70,w:"Núi Andes",a:"Llama sống trên những ngọn núi cao ở Nam Mỹ.",b:"Llama có bộ lông len dày và ấm."},
+{n:"Cáo",e:"🦊",lat:50,lng:10,w:"Rừng châu Âu",a:"Cáo có bộ lông đỏ và chiếc đuôi to xù.",b:"Cáo rất thông minh và nhanh nhẹn."},
+{n:"Cá mập",e:"🦈",lat:-34,lng:18,w:"Biển Nam Phi",a:"Cá mập là loài cá săn mồi dưới biển.",b:"Cá mập có rất nhiều hàng răng."},
+{n:"Cá heo",e:"🐬",lat:10,lng:-150,w:"Thái Bình Dương",a:"Cá heo rất thông minh và thích nhảy lên khỏi mặt nước.",b:"Cá heo gọi nhau bằng những tiếng kêu."},
+{n:"Hải cẩu",e:"🦭",lat:65,lng:-35,w:"Biển lạnh phía bắc",a:"Hải cẩu bơi giỏi và thích nằm nghỉ trên băng.",b:"Hải cẩu có lớp mỡ dày giữ ấm."},
+{n:"Đười ươi",e:"🦧",lat:1,lng:114,w:"Rừng đảo Borneo",a:"Đười ươi có bộ lông màu cam và đôi tay rất dài.",b:"Đười ươi sống trên cây trong rừng."},
+{n:"Rồng Komodo",e:"🦎",lat:-8,lng:119,w:"Đảo Komodo, Indonesia",a:"Rồng Komodo là loài thằn lằn lớn nhất thế giới.",b:"Rồng Komodo chỉ sống ở vài hòn đảo."},
+{n:"Chim công",e:"🦚",lat:27,lng:73,w:"Ấn Độ",a:"Chim công trống có bộ đuôi nhiều màu rất đẹp.",b:"Chim công xòe đuôi như chiếc quạt."},
+{n:"Hồng hạc",e:"🦩",lat:12,lng:-68,w:"Vùng biển Caribe",a:"Hồng hạc có bộ lông màu hồng.",b:"Hồng hạc thường đứng bằng một chân."},
+{n:"Ong mật",e:"🐝",t:2,lat:46,lng:8,w:"Châu Âu",a:"Ong mật bay đi tìm hoa để lấy mật.",b:"Ong mật sống thành đàn trong tổ."},
+{n:"Bướm vua",e:"🦋",t:2,lat:19,lng:-100,w:"Mexico",a:"Bướm vua có đôi cánh màu cam rất đẹp.",b:"Bướm vua bay rất xa để tránh mùa lạnh."},
+{n:"Kiến",e:"🐜",t:2,lat:-14,lng:-55,w:"Rừng Brazil",a:"Kiến bé xíu nhưng rất chăm chỉ.",b:"Kiến cùng nhau khiêng thức ăn về tổ."},
+{n:"Ếch",e:"🐸",t:2,lat:4,lng:-74,w:"Rừng ẩm Colombia",a:"Ếch sống được ở dưới nước và trên cạn.",b:"Ếch nhảy giỏi và kêu ộp ộp."},
+{n:"Cú mèo",e:"🦉",t:2,lat:50,lng:-90,w:"Rừng Bắc Mỹ",a:"Cú mèo có đôi mắt to nhìn rõ trong đêm.",b:"Cú mèo bay gần như không có tiếng động."},
+{n:"Thỏ",e:"🐰",t:2,lat:40,lng:-4,w:"Tây Ban Nha",a:"Thỏ có đôi tai dài và nghe rất tốt.",b:"Thỏ thích ăn cà rốt và rau."},
+{n:"Nhím",e:"🦔",t:2,lat:52,lng:-1,w:"Vườn và rừng nước Anh",a:"Nhím có bộ gai nhọn trên lưng.",b:"Nhím cuộn tròn người lại khi gặp nguy hiểm."},
+{n:"Sóc",e:"🐿️",t:2,lat:59,lng:18,w:"Rừng Thụy Điển",a:"Sóc leo cây rất nhanh và có đuôi xù.",b:"Sóc cất hạt dẻ để ăn vào mùa đông."},
+{n:"Rái cá",e:"🦦",t:2,lat:56,lng:-135,w:"Bờ biển Bắc Mỹ",a:"Rái cá bơi lội rất giỏi.",b:"Rái cá nằm ngửa trên mặt nước để ăn."},
+{n:"Dơi",e:"🦇",t:2,lat:3,lng:102,w:"Hang động Malaysia",a:"Dơi là loài thú biết bay.",b:"Dơi ngủ treo ngược người trong hang."},
+{n:"Cua đỏ",e:"🦀",t:2,lat:-10,lng:105,w:"Đảo Christmas",a:"Cua đỏ đi ngang bằng tám cái chân.",b:"Mỗi năm hàng triệu con cua đỏ bò ra biển."},
+{n:"Rắn hổ mang",e:"🐍",t:2,lat:23,lng:89,w:"Nam Á",a:"Rắn không có chân và di chuyển bằng cách bò.",b:"Rắn hổ mang có thể bạnh cổ ra."},
+{n:"Cá hề",e:"🐠",t:2,lat:-18,lng:147,w:"Rạn san hô Great Barrier",a:"Cá hề có màu cam với sọc trắng.",b:"Cá hề ở trong những cây hải quỳ."},
+{n:"Ốc sên",e:"🐌",t:2,lat:48,lng:2,w:"Vườn ở nước Pháp",a:"Ốc sên mang chiếc vỏ trên lưng.",b:"Ốc sên bò rất chậm."},
+{n:"Chim ruồi",e:"🐦",t:2,lat:0,lng:-78,w:"Rừng Ecuador",a:"Chim ruồi bé xíu và vỗ cánh rất nhanh.",b:"Chim ruồi hút mật hoa bằng chiếc mỏ dài."},
+{n:"Bọ rùa",e:"🐞",t:2,lat:40,lng:-90,w:"Vườn hoa Bắc Mỹ",a:"Bọ rùa có chiếc vỏ đỏ với chấm đen.",b:"Bọ rùa giúp bắt sâu hại cây."}
+];
+// Vẽ bản đồ thế giới đơn giản làm họa tiết cho quả địa cầu
+function makeTexture(){
+  var W=2048,H=1024,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  x.fillStyle="#3b82c4";x.fillRect(0,0,W,H);
+  var LAND=[],P=function(pts){LAND.push(pts);x.beginPath();pts.forEach(function(p,i){var px=(p[0]+180)/360*W,py=(90-p[1])/180*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.fill()};
+  x.fillStyle="#8fd48a";
+  P([[-168,66],[-140,70],[-95,72],[-80,63],[-60,55],[-67,44],[-76,35],[-81,25],[-97,26],[-97,19],[-88,16],[-83,9],[-78,8],[-86,12],[-95,16],[-105,22],[-112,30],[-117,32],[-124,40],[-125,49],[-140,60]]);
+  P([[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-70,76]]);
+  P([[-78,8],[-60,10],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-68,-55],[-74,-50],[-72,-30],[-76,-15],[-81,-5]]);
+  P([[-10,36],[-9,43],[-2,48],[5,52],[10,57],[5,62],[15,70],[30,71],[40,66],[40,55],[30,45],[28,41],[20,38],[12,38],[3,40]]);
+  P([[-17,21],[-10,35],[10,37],[32,31],[35,28],[43,12],[51,12],[40,-3],[40,-15],[33,-27],[20,-35],[14,-22],[12,-5],[8,4],[-8,4],[-17,14]]);
+  P([[30,45],[40,55],[40,66],[60,70],[100,77],[140,72],[170,68],[180,65],[160,58],[140,50],[130,42],[122,38],[122,30],[110,20],[108,12],[104,2],[100,13],[98,8],[93,22],[80,8],[73,18],[66,25],[57,25],[50,28],[44,12],[35,28],[35,36],[28,41]]);
+  P([[114,-22],[122,-18],[131,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[130,-32],[115,-34]]);
+  var X=function(l){return(l+180)/360*W},Y=function(l){return(90-l)/180*H};
+  P([[109,1],[117,7],[119,1],[116,-4],[110,-3]]);P([[95,5],[98,4],[106,-4],[104,-6],[100,-2]]);P([[105,-6],[114,-7],[114,-8.5],[106,-7]]);P([[116,-8],[124,-8],[124,-9.2],[116,-9.2]]);
+  P([[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]]);P([[130,32],[135,34],[141,38],[142,44],[140,40],[133,35]]);P([[-5,50],[1,51],[-1,56],[-3,58],[-6,56]]);P([[172,-35],[178,-38],[174,-41],[168,-46],[172,-41]]);P([[-91,-0.3],[-89.5,-0.3],[-89.5,-1.6],[-91,-1.6]]);
+  var T=function(p){x.beginPath();p.forEach(function(q,i){i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]))});x.closePath()};
+  x.fillStyle="#8fd48a";x.shadowColor="#8fdcf0";x.shadowBlur=22;LAND.forEach(function(p){T(p);x.fill()});x.shadowBlur=0;
+  x.save();x.beginPath();
+  LAND.forEach(function(pts){pts.forEach(function(p,i){i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))});x.closePath()});
+  x.clip();
+  var E=function(lo,la,rx,ry,col){x.fillStyle=col;x.shadowColor=col;x.shadowBlur=12;x.beginPath();x.ellipse(X(lo),Y(la),rx/360*W,ry/180*H,0,0,6.2832);x.fill()};
+  var Z=[["#cfc86a",[35,3,9,11],[12,12,24,3],[-100,42,8,8],[134,-17,14,3],[-62,-34,6,5],[70,50,30,3],[26,-15,8,6],[-55,-14,8,6]],
+  ["#2f9e5b",[-62,-4,13,8],[22,0,10,6],[102,15,5,6],[100,0,6,4],[114,1,5,4],[-86,12,6,3],[-76,2,3,5]],
+  ["#4f8f6a",[-100,56,32,7],[-150,63,12,4],[95,60,50,6],[22,62,14,5]],
+  ["#bcd6c6",[-100,70,35,3],[100,72,60,3],[20,70,12,2]],
+  ["#ecd08a",[10,24,28,8],[45,24,12,8],[134,-25,13,8],[103,43,14,5],[72,27,5,3],[22,-23,8,5],[-111,33,7,5],[-70,-22,2,6],[60,38,8,4]],
+  ["#9a8f80",[-112,48,3,14],[-70,-20,2.5,28],[88,30,16,3.5],[10,46,6,2],[38,9,4,4],[60,57,1.5,9],[80,42,10,2]],
+  ["#f3f6f8",[88,30,9,1.8],[10,46,3,1],[-70,-35,1.2,8],[-112,50,1.5,6],[-42,71,16,10]]];
+  Z.forEach(function(z){z.slice(1).forEach(function(e){E(e[0],e[1],e[2],e[3],z[0])})});
+  x.restore();
+  var F=function(a){a.forEach(function(p){T(p);x.fill()})};
+  x.fillStyle="#3b82c4";
+  F([[[28,41.5],[28,44],[31,46],[35,45],[41,43],[41,41],[35,42]],[[47,45],[53,47],[54,41],[53,37],[49,38],[50,41]],[[32,30],[34,28],[39,21],[43,13],[43,12.5],[40,16],[36,24],[33,28]],[[48,30],[50,27],[56,26],[56,24],[51,24],[49,27]],[[10,54],[14,55],[20,60],[25,60],[22,64],[18,63],[17,58],[12,56]],[[-95,59],[-92,56],[-82,52],[-79,55],[-78,62],[-86,64],[-93,62]]]);
+  x.beginPath();x.ellipse(X(-84),Y(45),6/360*W,2.5/180*H,0,0,6.2832);x.fill();
+  x.fillStyle="#8fd48a";
+  F([[[7,44],[13,46],[13,43],[18,40],[16,38],[15,40],[11,43],[9,44]],[[-24,65],[-14,66],[-14,64],[-22,63.5]],[[-10,52],[-6,52],[-6,55],[-9,54.5]],[[80,9.5],[82,7],[81,6],[80,6.5]],[[120,18.5],[122,18],[122,14],[120,14]],[[122,9],[126,9],[126,6],[122,7]],[[-85,22],[-80,23],[-74,20],[-78,20]],[[-59,47],[-53,47],[-53,51],[-56,52]]]);
+  x.fillStyle="#2f9e5b";F([[[131,-1],[141,-2.5],[147,-6],[150,-10],[143,-9],[138,-8],[134,-4]]]);
+  E(150.5,-17,3,4,"#4fd1c5");
+  x.shadowBlur=0;x.fillStyle="#eef7ff";x.fillRect(0,0,W,Y(77));x.fillRect(0,Y(-66),W,H);
+  return c.toDataURL();
+}
+var $=function(i){return document.getElementById(i)},cur=null;
+function speak(a){
+  try{
+    var s=window.speechSynthesis;if(!s)return;s.cancel();
+    var u=new SpeechSynthesisUtterance(a.n+". "+a.a+" "+a.b);u.lang="vi-VN";u.rate=.85;u.pitch=1.1;
+    var v=s.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("vi")===0})[0];if(v)u.voice=v;
+    s.speak(u);
+  }catch(e){}
+}
+var WK={"Sư tử":"Lion","Voi":"Asian elephant","Gấu trúc":"Giant panda","Kangaroo":"Red kangaroo","Koala":"Koala","Chim cánh cụt":"Emperor penguin","Gấu Bắc Cực":"Polar bear","Hổ":"Tiger","Cá voi":"Blue whale","Hươu cao cổ":"Giraffe","Khỉ đột":"Gorilla","Báo đốm":"Jaguar","Con lười":"Sloth","Rùa khổng lồ":"Galápagos tortoise","Hà mã":"Hippopotamus","Ngựa vằn":"Plains zebra","Tê giác":"Indian rhinoceros","Cá sấu":"Saltwater crocodile","Gấu nâu":"Brown bear","Đại bàng đầu trắng":"Bald eagle","Bò rừng bizon":"American bison","Chó sói":"Gray wolf","Tuần lộc":"Reindeer","Lạc đà":"Dromedary","Lạc đà Llama":"Llama","Cáo":"Red fox","Cá mập":"Great white shark","Cá heo":"Bottlenose dolphin","Hải cẩu":"Harbor seal","Đười ươi":"Bornean orangutan","Rồng Komodo":"Komodo dragon","Chim công":"Indian peafowl","Hồng hạc":"Flamingo","Ong mật":"Western honey bee","Bướm vua":"Monarch butterfly","Kiến":"Ant","Ếch":"Frog","Cú mèo":"Owl","Thỏ":"European rabbit","Nhím":"European hedgehog","Sóc":"Red squirrel","Rái cá":"Sea otter","Dơi":"Bat","Cua đỏ":"Christmas Island red crab","Rắn hổ mang":"Indian cobra","Cá hề":"Clownfish","Ốc sên":"Snail","Chim ruồi":"Hummingbird","Bọ rùa":"Coccinellidae"},PC={};
+function photo(a){
+  var im=$("photo");im.style.display="none";im.removeAttribute("src");
+  var t=WK[a.n];if(!t||!window.fetch)return;
+  var put=function(u){if(cur===a&&u){im.onload=function(){im.style.display="block";$("big").style.display="none"};im.src=u}};
+  if(PC[t]!==undefined)return put(PC[t]);
+  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){PC[t]=j.thumbnail?j.thumbnail.source:"";put(PC[t])}).catch(function(){});
+}
+function show(a){
+  cur=a;$("big").textContent=a.e;$("big").style.display="";photo(a);$("name").textContent=a.n;$("where").textContent="📍 "+a.w;$("s1").textContent=a.a;$("s2").textContent=a.b;
+  $("card").className="on";$("hint").style.display="none";
+  g.controls().autoRotate=false;g.pointOfView({lat:a.lat,lng:a.lng,altitude:Math.min(g.pointOfView().altitude,2.2)},800);speak(a);
+}
+var g=Globe()($("globe"))
+  .globeImageUrl(makeTexture())
+  .backgroundColor("#0b1d3a")
+  .atmosphereColor("#9fd3ff")
+  .width(innerWidth).height(innerHeight)
+  .htmlElementsData(ANIMALS).htmlLat("lat").htmlLng("lng").htmlAltitude(0.01)
+  .htmlElement(function(a){var d=document.createElement("div");d.className="pin";d.innerHTML="<span></span>";d.firstChild.textContent=a.e;d.title=a.n;d.setAttribute("role","button");d.setAttribute("aria-label",a.n);
+    d.onclick=function(){show(a)};a.el=d;return d});
+g.pointOfView({lat:10,lng:100,altitude:2.8});
+g.controls().enableZoom=true;g.controls().minDistance=130;g.controls().maxDistance=420;g.controls().zoomSpeed=0.7;
+// Ẩn con vật ở mặt sau quả địa cầu
+function vis(){
+  var p=g.pointOfView(),r=Math.PI/180,la=p.lat*r,lo=p.lng*r;
+  ANIMALS.forEach(function(a){
+    if(!a.el)return;
+    var d=Math.sin(la)*Math.sin(a.lat*r)+Math.cos(la)*Math.cos(a.lat*r)*Math.cos(lo-a.lng*r);
+    var ok=d>0.2&&(a.t!==2||p.altitude<1.5);var sz=Math.max(20,Math.min(42,16+p.altitude*10))*(a.t===2?0.75:1);a.el.style.fontSize=sz+"px";a.el.style.opacity=ok?1:0;a.el.style.pointerEvents=ok?"auto":"none";
+  });
+}
+g.controls().addEventListener("change",vis);setTimeout(vis,300);
+$("play").onclick=function(){if(cur)speak(cur)};
+function closeCard(){$("card").className="";cur=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+var dn=null;
+addEventListener("pointerdown",function(e){dn=[e.clientX,e.clientY]});
+addEventListener("pointerup",function(e){if(!dn||!cur)return;var m=Math.abs(e.clientX-dn[0])+Math.abs(e.clientY-dn[1]);dn=null;if(m<10&&!e.target.closest("#card")&&!e.target.closest(".pin"))closeCard()});
+addEventListener("resize",function(){g.width(innerWidth).height(innerHeight)});
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){};
+</script>
+</body>
+</html>
