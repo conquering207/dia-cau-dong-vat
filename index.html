@@ -54,12 +54,112 @@ button.gameBtn{font-weight:800}
 #row{flex-wrap:wrap}
 .pin.selected{animation:chosenAnimal .85s ease-in-out infinite;z-index:4;border-color:#ffb12b;box-shadow:0 0 0 5px #ffcf5c88,0 8px 24px #0009}
 @keyframes chosenAnimal{0%,100%{transform:scale(1)}50%{transform:scale(1.22) rotate(-4deg)}}
-@media(max-width:520px){
- #topbar{top:calc(8px + env(safe-area-inset-top,0px));right:8px}
- button.small{font-size:13px;padding:7px 10px}
- #card{max-height:54vh}
- #animalMedia{width:116px}
- #row button{font-size:13px;padding:7px 9px}
+
+/* Phone and tablet portrait: image first, text second; never squeeze columns */
+@media (max-width: 760px), (max-height: 600px) and (pointer: coarse) {
+  #card, #card.on {
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom,0px));
+    width: auto;
+    max-width: none;
+    max-height: min(54dvh, 470px);
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+  #card.on { display: flex; }
+  #big { display: none !important; }
+  #animalMedia {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #photo {
+    width: 100%;
+    height: clamp(118px, 19dvh, 170px);
+    object-fit: cover;
+    border-radius: 15px;
+    box-shadow: none;
+    background: #d9d4c9;
+    opacity: 0;
+    transition: opacity .22s ease;
+  }
+  #photo[style*="display: block"] { opacity: 1; }
+  #gallery {
+    display: flex;
+    gap: 7px;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 0 3px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  #gallery img {
+    width: 58px;
+    height: 48px;
+    flex: 0 0 58px;
+    object-fit: cover;
+    border-radius: 9px;
+    scroll-snap-align: start;
+  }
+  #credit { font-size: 9px; line-height: 1.1; }
+  #txt {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #name {
+    font-size: 25px;
+    line-height: 1.05;
+    margin: 0;
+  }
+  #where {
+    font-size: 12px;
+    line-height: 1.2;
+    margin: 0 0 2px;
+  }
+  #txt p {
+    font-size: 13px;
+    line-height: 1.25;
+    margin: 0 0 2px;
+  }
+  #row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 5px;
+  }
+  #row button {
+    font-size: 13px;
+    line-height: 1.15;
+    padding: 8px 11px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 420px) {
+  #card, #card.on {
+    max-height: 50dvh;
+    padding: 10px;
+    gap: 6px;
+  }
+  #photo { height: clamp(105px, 16dvh, 138px); }
+  #name { font-size: 23px; }
+  #txt p { font-size: 12px; }
+  #gallery img { width: 52px; height: 44px; flex-basis: 52px; }
+  #row button { font-size: 12px; padding: 7px 9px; }
 }
 
 @media(prefers-reduced-motion:reduce){.pin{animation:none;transition:none}}
@@ -345,9 +445,9 @@ function photo(a){
   var t=WK[a.n];if(!t||!window.fetch)return;
   var setMain=function(u,alt){
     if(cur!==a||!u)return;
-    im.onload=function(){if(cur===a){hasMainPhoto=true;im.style.display="block";$("big").style.display="none"}};
-    im.onerror=function(){im.style.display="none";$("big").style.display=""};
-    im.alt=alt||a.n;im.src=u;
+    im.onload=function(){if(cur===a){hasMainPhoto=true;im.style.display="block";im.style.opacity="1";$("big").style.display="none"}};
+    im.onerror=function(){im.style.display="none";im.style.opacity="0";$("big").style.display=""};
+    im.alt=alt||a.n;im.decoding="async";im.loading="eager";im.src=u;
   };
   // First use the Wikipedia article's lead image as a reliable first photo.
   fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t))
@@ -367,8 +467,8 @@ function photo(a){
       if(!items.length)return;
       if(!hasMainPhoto)setMain(items[0].url,a.n);
       items.slice(0,3).forEach(function(item,index){
-        var thumb=document.createElement("img");thumb.src=item.url;thumb.alt=a.n+" – ảnh "+(index+1);
-        thumb.title=item.title||a.n;thumb.loading="lazy";
+        var thumb=document.createElement("img");thumb.decoding="async";thumb.loading="lazy";thumb.src=item.url;thumb.alt=a.n+" – ảnh "+(index+1);
+        thumb.title=item.title||a.n;
         thumb.onclick=function(){setMain(item.url,a.n);Array.prototype.forEach.call(gallery.children,function(el){el.classList.remove("selected")});thumb.classList.add("selected")};
         gallery.appendChild(thumb);
       });
